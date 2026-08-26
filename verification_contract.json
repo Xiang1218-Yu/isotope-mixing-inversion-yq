@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_type": "diagnosis",
+  "commands": [
+    {
+      "id": "snapshot_digest_consistency",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug007SnapshotDigestIsSelfConsistent$'",
+      "role": "target",
+      "pre_fix": {
+        "must_fail": true,
+        "output_must_match": [
+          "--- FAIL: TestBug007SnapshotDigestIsSelfConsistent",
+          "FAIL"
+        ]
+      }
+    },
+    {
+      "id": "snapshot_reference_path",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug007SnapshotReferencesCarryDigest$'",
+      "role": "regression",
+      "pre_fix": null
+    }
+  ],
+  "protected_verification_assets": [
+    "internal/verification/bug007_snapshot_digest_test.go"
+  ],
+  "coverage_requirements": {
+    "behavior_requirements": [
+      {
+        "id": "snapshot_digest_consistency",
+        "description": "题目要求的核心行为在完整生产调用链中保持一致并可重复观察。",
+        "query_markers": [
+          "核心行为"
+        ],
+        "command_ids": [
+          "snapshot_digest_consistency"
+        ],
+        "required_test_name_markers": [
+          "TestBug007SnapshotDigestIsSelfConsistent"
+        ],
+        "required_source_markers": []
+      },
+      {
+        "id": "snapshot_reference_path",
+        "description": "未受影响的正常路径继续完成原有业务动作。",
+        "query_markers": [
+          "正常路径"
+        ],
+        "command_ids": [
+          "snapshot_reference_path"
+        ],
+        "required_test_name_markers": [
+          "TestBug007SnapshotReferencesCarryDigest"
+        ],
+        "required_source_markers": []
+      }
+    ],
+    "required_test_name_markers": [
+      "TestBug007SnapshotDigestIsSelfConsistent",
+      "TestBug007SnapshotReferencesCarryDigest"
+    ],
+    "required_source_markers": [],
+    "requires_parallel": false
+  }
+}
