@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_type": "diagnosis",
+  "commands": [
+    {
+      "id": "calibration_snapshot",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug004CalibrationSnapshotRemainsStable$'",
+      "role": "target",
+      "pre_fix": {
+        "must_fail": true,
+        "output_must_match": [
+          "--- FAIL: TestBug004CalibrationSnapshotRemainsStable",
+          "FAIL"
+        ]
+      }
+    },
+    {
+      "id": "calibration_read_path",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug004CalibrationValuesAreReadable$'",
+      "role": "regression",
+      "pre_fix": null
+    }
+  ],
+  "protected_verification_assets": [
+    "internal/verification/bug004_calibration_snapshot_test.go"
+  ],
+  "coverage_requirements": {
+    "behavior_requirements": [
+      {
+        "id": "calibration_snapshot",
+        "description": "题目要求的核心行为在完整生产调用链中保持一致并可重复观察。",
+        "query_markers": [
+          "核心行为"
+        ],
+        "command_ids": [
+          "calibration_snapshot"
+        ],
+        "required_test_name_markers": [
+          "TestBug004CalibrationSnapshotRemainsStable"
+        ],
+        "required_source_markers": []
+      },
+      {
+        "id": "calibration_read_path",
+        "description": "未受影响的正常路径继续完成原有业务动作。",
+        "query_markers": [
+          "正常路径"
+        ],
+        "command_ids": [
+          "calibration_read_path"
+        ],
+        "required_test_name_markers": [
+          "TestBug004CalibrationValuesAreReadable"
+        ],
+        "required_source_markers": []
+      }
+    ],
+    "required_test_name_markers": [
+      "TestBug004CalibrationSnapshotRemainsStable",
+      "TestBug004CalibrationValuesAreReadable"
+    ],
+    "required_source_markers": [],
+    "requires_parallel": false
+  }
+}
