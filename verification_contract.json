@@ -1,0 +1,65 @@
+{
+  "schema_version": 1,
+  "task_type": "diagnosis",
+  "commands": [
+    {
+      "id": "worker_wait_lifecycle",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug010WorkerWaitReturnsAfterCancel$'",
+      "role": "target",
+      "pre_fix": {
+        "must_fail": true,
+        "output_must_match": [
+          "--- FAIL: TestBug010WorkerWaitReturnsAfterCancel",
+          "FAIL"
+        ]
+      }
+    },
+    {
+      "id": "queue_pending_path",
+      "command": "go test -v -count=1 ./internal/verification -run '^TestBug010QueueReportsNoPendingJobs$'",
+      "role": "regression",
+      "pre_fix": null
+    }
+  ],
+  "protected_verification_assets": [
+    "internal/verification/bug010_worker_wait_test.go"
+  ],
+  "coverage_requirements": {
+    "behavior_requirements": [
+      {
+        "id": "worker_wait_lifecycle",
+        "description": "题目要求的核心行为在完整生产调用链中保持一致并可重复观察。",
+        "query_markers": [
+          "核心行为"
+        ],
+        "command_ids": [
+          "worker_wait_lifecycle"
+        ],
+        "required_test_name_markers": [
+          "TestBug010WorkerWaitReturnsAfterCancel"
+        ],
+        "required_source_markers": []
+      },
+      {
+        "id": "queue_pending_path",
+        "description": "未受影响的正常路径继续完成原有业务动作。",
+        "query_markers": [
+          "正常路径"
+        ],
+        "command_ids": [
+          "queue_pending_path"
+        ],
+        "required_test_name_markers": [
+          "TestBug010QueueReportsNoPendingJobs"
+        ],
+        "required_source_markers": []
+      }
+    ],
+    "required_test_name_markers": [
+      "TestBug010WorkerWaitReturnsAfterCancel",
+      "TestBug010QueueReportsNoPendingJobs"
+    ],
+    "required_source_markers": [],
+    "requires_parallel": false
+  }
+}
