@@ -124,6 +124,7 @@ func (s *Store) GetModel(id string) (domain.FractionationModel, error) {
 		return domain.FractionationModel{}, domain.ErrNotFound
 	}
 	value.Media = append([]string(nil), value.Media...)
+	value.Factors = copyFloats(value.Factors)
 	return value, nil
 }
 
