@@ -228,4 +228,7 @@ func copyStrings(values map[string]string) map[string]string {
 	return result
 }
 
-func cloneScenario(value domain.MixingScenario) domain.MixingScenario { return value }
+func cloneScenario(value domain.MixingScenario) domain.MixingScenario {
+	value.Constraints = domain.CloneConstraints(value.Constraints)
+	return value
+}
