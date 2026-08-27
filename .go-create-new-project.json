@@ -1,0 +1,322 @@
+{
+  "status": "verified",
+  "reservation_id": "2ae74cf6cebbca480dff",
+  "created_at": "2026-08-26T14:29:34+00:00",
+  "date": "2026-08-26",
+  "tier": "standard",
+  "path": "/Users/tog/Desktop/code/go标注/我的go/2026-08-26/10个/isotope-mixing-inversion-yq",
+  "summary": {
+    "name": "稳定同位素混合反演与生态源解析引擎",
+    "repository_name": "isotope-mixing-inversion-yq",
+    "core_problem": "为生态同位素地球化学团队管理源端元、混合样品、仪器运行、质量控制、分馏模型和混合比例反演，避免未经质控的实验数据进入不可解释的科学结论。",
+    "users": [
+      "生态同位素研究员",
+      "环境化学实验员",
+      "实验室质量复核员",
+      "模型分析负责人"
+    ],
+    "domain_objects": [
+      "TracerPanel",
+      "SourceSignature",
+      "MixtureSample",
+      "InstrumentRun",
+      "CalibrationVersion",
+      "QCObservation",
+      "FractionationModel",
+      "MixingScenario",
+      "InversionResult",
+      "UncertaintyEnvelope",
+      "ReviewDecision",
+      "EvidenceBundle",
+      "RecomputeJob"
+    ],
+    "workflows": [
+      "登记示踪元素组合与潜在源端元",
+      "创建混合样品批次并绑定仪器运行",
+      "执行标准样、空白样和重复样质量控制",
+      "校验分馏模型与样品介质兼容性",
+      "运行受约束的源贡献混合反演",
+      "传播测量误差并判断模型可识别性",
+      "比较模型残差和置信区间后提交复核",
+      "发布不可变结果并在校准变化后排队重算"
+    ],
+    "rules": [
+      "源贡献比例总和必须在配置容差内等于一且每个源满足物理下限",
+      "有效示踪元素约束不足以区分源数量时结果必须标记为不可识别",
+      "标准样空白样和重复样任一超出控制限时仪器批次不得进入正式反演",
+      "分馏模型必须匹配样品介质温度区间和示踪元素组合",
+      "置信区间跨越决策阈值时只能进入人工复核而不能直接发布",
+      "发布后的反演结果不可原地修改所有输入变化必须生成新版本",
+      "同一幂等键的重算任务只能产生一个有效结果版本"
+    ],
+    "modules": [
+      "示踪元素与端元领域模型",
+      "混合样品和仪器批次生命周期",
+      "校准版本与质量控制规则",
+      "分馏模型兼容性校验",
+      "受约束混合反演计算",
+      "不确定性传播和可识别性分析",
+      "结果复核与不可变发布",
+      "审计事件与证据封装",
+      "幂等重算队列与后台工作器",
+      "内存持久化和乐观版本控制",
+      "HTTP JSON API",
+      "限流配置健康检查与运行指标"
+    ],
+    "api_surface": [
+      "示踪元素组合和源端元接口",
+      "混合样品与仪器运行接口",
+      "质量控制观察与批次门禁接口",
+      "分馏模型和场景配置接口",
+      "反演提交结果查询和模型比较接口",
+      "复核发布和重算任务接口",
+      "健康检查指标和审计接口"
+    ],
+    "project_shape": "backend",
+    "professional_domain": "生态同位素地球化学与稳定同位素混合模型分析",
+    "novelty_rationale": "项目的核心是把同位素端元约束、介质分馏、实验室质量控制、模型可识别性和误差传播落实为可执行的科学计算与状态流转，不是普通数据录入、审批流或报表系统。",
+    "specialized_rules": [
+      "源贡献比例必须满足总和为一的约束并遵守每个源的物理下限，否则反演不能提交。",
+      "示踪元素数量不足以支撑潜在源数量时，系统必须拒绝可发布结论并标记模型不可识别。",
+      "标准样、空白样或重复样超出控制限时，关联仪器批次只能停留在质控失败状态。",
+      "分馏模型必须同时匹配样品介质、温度区间和示踪元素组合才能进入计算队列。",
+      "置信区间跨越关键决策阈值时，结果必须转入人工复核而不能自动发布。",
+      "已发布结果不可原地覆盖，校准版本或输入数据变化必须创建新的计算版本。"
+    ],
+    "business_scenarios": [
+      "研究员登记河流、土壤和饲料等潜在源端元并维护多示踪元素签名。",
+      "实验员导入一次质谱仪运行的混合样品、标准样、空白样和重复样观测。",
+      "分析负责人创建分馏场景并提交受约束反演，系统计算源贡献和不确定性。",
+      "质量复核员处理跨阈值置信区间、质控失败和不可识别模型等异常结果。",
+      "系统管理员触发校准变更后的幂等重算任务并追踪新旧结果证据。"
+    ],
+    "production_entrypoints": [
+      {
+        "path": "main.go",
+        "symbol": "main",
+        "trigger": "进程启动时加载配置、组装仓储与服务并启动 HTTP 服务和重算工作器。",
+        "downstream": "main -> httpapi.NewServer -> handlers -> application services -> domain and repository"
+      },
+      {
+        "path": "internal/httpapi/server.go",
+        "symbol": "NewServer",
+        "trigger": "启动组装阶段传入应用服务和运行配置创建路由入口。",
+        "downstream": "NewServer -> route registration -> request decoders -> workflow services -> audit and persistence"
+      }
+    ],
+    "domain_invariants": [
+      "一个混合场景的源贡献下限之和不能超过一，且求解后的比例总和必须落在配置容差内。",
+      "只有通过标准样、空白样和重复样检查的仪器运行才能把混合样品推进到可反演状态。",
+      "发布结果引用的输入快照、校准版本和模型版本必须保持不可变并可由证据包重新定位。",
+      "每个重算幂等键最多关联一个有效任务和一个结果版本，重复请求不能制造分叉状态。",
+      "当约束秩不足或置信区间跨越阈值时，结果状态必须阻止自动发布并要求复核。"
+    ],
+    "go_file_responsibilities": [
+      {
+        "path": "main.go",
+        "responsibility": "组装运行时依赖并管理 HTTP 服务与后台重算工作器生命周期。",
+        "business_scenario": "进程启动后让科研反演 API 和重算队列进入可服务状态。",
+        "called_by": "操作系统启动 -> main -> config.Load -> httpapi.NewServer -> worker.Run"
+      },
+      {
+        "path": "internal/config/config.go",
+        "responsibility": "解析监听地址、质量控制阈值、求解容差和队列参数。",
+        "business_scenario": "不同实验室环境需要明确的科学门禁和运行参数。",
+        "called_by": "main -> config.Load -> application services and httpapi"
+      },
+      {
+        "path": "internal/domain/tracer.go",
+        "responsibility": "定义示踪元素组合和源端元签名及其校验行为。",
+        "business_scenario": "研究员登记潜在源并保证同一面板的元素维度一致。",
+        "called_by": "catalog service -> tracer validation -> repository"
+      },
+      {
+        "path": "internal/domain/sample.go",
+        "responsibility": "定义混合样品批次、介质、温度和输入快照状态。",
+        "business_scenario": "实验员把样品和仪器运行绑定为可追踪的分析对象。",
+        "called_by": "sample service -> sample aggregate -> inversion service"
+      },
+      {
+        "path": "internal/domain/run.go",
+        "responsibility": "定义仪器运行、校准引用和运行阶段转换。",
+        "business_scenario": "质谱仪数据必须以校准版本和运行状态进入后续计算。",
+        "called_by": "run service -> run aggregate -> quality gate"
+      },
+      {
+        "path": "internal/domain/qc.go",
+        "responsibility": "实现标准样、空白样和重复样的质量控制判定。",
+        "business_scenario": "实验批次在反演前必须通过实验室质量门禁。",
+        "called_by": "qc service -> QCObservation.Evaluate -> run gate"
+      },
+      {
+        "path": "internal/domain/fractionation.go",
+        "responsibility": "定义分馏模型参数并校验介质温度和示踪元素兼容性。",
+        "business_scenario": "分析负责人不能把错误介质模型用于混合求解。",
+        "called_by": "scenario service -> fractionation compatibility -> inversion"
+      },
+      {
+        "path": "internal/domain/scenario.go",
+        "responsibility": "定义混合场景、源下限、阈值和场景状态机。",
+        "business_scenario": "研究员配置一个可审查的源贡献假设。",
+        "called_by": "scenario service -> scenario transition -> inversion service"
+      },
+      {
+        "path": "internal/domain/result.go",
+        "responsibility": "定义反演结果、置信区间、可识别性和发布状态。",
+        "business_scenario": "计算结果必须区分草稿、待复核、可发布和已发布。",
+        "called_by": "inversion service -> result aggregate -> review service"
+      },
+      {
+        "path": "internal/domain/audit.go",
+        "responsibility": "定义领域审计事件和不可变证据引用。",
+        "business_scenario": "每次模型、输入和发布状态变化都需要科学审计轨迹。",
+        "called_by": "all application services -> audit recorder -> repository"
+      },
+      {
+        "path": "internal/domain/errors.go",
+        "responsibility": "集中定义领域错误分类和 API 可映射的失败原因。",
+        "business_scenario": "客户端需要区分质控失败、不可识别和并发冲突。",
+        "called_by": "domain rules -> application errors -> httpapi error mapper"
+      },
+      {
+        "path": "internal/repository/store.go",
+        "responsibility": "提供线程安全的聚合存储、版本检查和查询索引。",
+        "business_scenario": "服务需要在无外部数据库时仍保持可运行的一致性边界。",
+        "called_by": "application services -> Store methods -> in-memory records"
+      },
+      {
+        "path": "internal/repository/snapshot.go",
+        "responsibility": "生成发布结果引用的输入快照和校准快照。",
+        "business_scenario": "结果发布后必须能复原当时使用的数据版本。",
+        "called_by": "inversion service -> SnapshotBuilder -> evidence service"
+      },
+      {
+        "path": "internal/repository/query.go",
+        "responsibility": "实现按状态、批次、面板和时间筛选科研对象的查询。",
+        "business_scenario": "复核员需要快速定位待处理结果和失败运行。",
+        "called_by": "HTTP handlers -> query service -> repository query index"
+      },
+      {
+        "path": "internal/application/catalog_service.go",
+        "responsibility": "编排示踪元素面板和源端元的登记及版本更新。",
+        "business_scenario": "研究员建立可复用的源签名目录。",
+        "called_by": "catalog HTTP handlers -> CatalogService -> domain and store"
+      },
+      {
+        "path": "internal/application/sample_service.go",
+        "responsibility": "编排混合样品创建、介质校验和仪器运行绑定。",
+        "business_scenario": "实验员把样品从登记推进到可质控状态。",
+        "called_by": "sample HTTP handlers -> SampleService -> Sample and Run aggregates"
+      },
+      {
+        "path": "internal/application/qc_service.go",
+        "responsibility": "接收质量控制观测并推进仪器批次门禁状态。",
+        "business_scenario": "实验员提交标准样和重复样后获得批次准入结论。",
+        "called_by": "QC HTTP handlers -> QCService -> QC rules -> Store"
+      },
+      {
+        "path": "internal/application/scenario_service.go",
+        "responsibility": "创建混合场景、校验源约束并选择兼容分馏模型。",
+        "business_scenario": "分析负责人配置可以实际求解的科学假设。",
+        "called_by": "scenario HTTP handlers -> ScenarioService -> domain compatibility rules"
+      },
+      {
+        "path": "internal/application/inversion_service.go",
+        "responsibility": "编排质控门禁、求解、误差传播和结果版本创建。",
+        "business_scenario": "提交反演后生成带诊断信息的科学结果。",
+        "called_by": "inversion HTTP handlers and worker -> InversionService -> solver and store"
+      },
+      {
+        "path": "internal/application/review_service.go",
+        "responsibility": "处理结果复核、发布锁定和退回重算动作。",
+        "business_scenario": "复核员对跨阈值结果作出可审计的专业决定。",
+        "called_by": "review HTTP handlers -> ReviewService -> Result transition -> Audit"
+      },
+      {
+        "path": "internal/application/evidence_service.go",
+        "responsibility": "封装输入、校准、模型和结果为不可变证据包。",
+        "business_scenario": "发布结果需要携带可复核的科学证据引用。",
+        "called_by": "ReviewService -> EvidenceService -> Snapshot repository"
+      },
+      {
+        "path": "internal/application/dashboard_service.go",
+        "responsibility": "聚合批次、运行、场景和结果状态供运维与复核查询。",
+        "business_scenario": "分析负责人需要看到当前实验链路的阻塞点。",
+        "called_by": "dashboard HTTP handlers -> DashboardService -> repository query"
+      },
+      {
+        "path": "internal/solver/constraints.go",
+        "responsibility": "构造源贡献边界、归一化约束和可识别性前置检查。",
+        "business_scenario": "反演求解前先排除物理上不可能或约束不足的场景。",
+        "called_by": "solver.Solve -> buildConstraints -> inversion service"
+      },
+      {
+        "path": "internal/solver/least_squares.go",
+        "responsibility": "执行带边界的迭代最小二乘混合求解并计算残差。",
+        "business_scenario": "从多示踪元素观测估计各潜在源的贡献比例。",
+        "called_by": "solver.Solve -> boundedLeastSquares -> result diagnostics"
+      },
+      {
+        "path": "internal/solver/uncertainty.go",
+        "responsibility": "基于观测误差执行确定性扰动采样并生成置信区间。",
+        "business_scenario": "结果需要表达测量误差对源贡献比例的影响。",
+        "called_by": "solver.Solve -> PropagateUncertainty -> Result envelope"
+      },
+      {
+        "path": "internal/solver/diagnostics.go",
+        "responsibility": "计算残差、约束秩、条件性和跨阈值诊断。",
+        "business_scenario": "复核员需要判断结果是否可解释而非只看一个比例。",
+        "called_by": "solver.Solve -> BuildDiagnostics -> review service"
+      },
+      {
+        "path": "internal/queue/jobs.go",
+        "responsibility": "定义重算任务、幂等键和任务状态转换。",
+        "business_scenario": "校准变化后系统需要可靠地产生新的结果版本。",
+        "called_by": "review service -> JobQueue.Enqueue -> worker"
+      },
+      {
+        "path": "internal/queue/worker.go",
+        "responsibility": "消费重算任务并执行超时、失败和重试策略。",
+        "business_scenario": "后台重算不能阻塞 API 且失败后必须可追踪。",
+        "called_by": "main -> Worker.Run -> InversionService.Recompute"
+      },
+      {
+        "path": "internal/httpapi/server.go",
+        "responsibility": "注册 HTTP 路由、中间件和依赖注入入口。",
+        "business_scenario": "外部实验客户端通过统一 API 访问领域工作流。",
+        "called_by": "main -> NewServer -> net/http server"
+      },
+      {
+        "path": "internal/httpapi/handlers.go",
+        "responsibility": "解码请求、调用应用服务并编码统一 JSON 响应。",
+        "business_scenario": "客户端提交样品、质控、场景、反演和复核操作。",
+        "called_by": "HTTP router -> handlers -> application services"
+      },
+      {
+        "path": "internal/httpapi/middleware.go",
+        "responsibility": "提供请求追踪、限流、日志和统一错误响应中间件。",
+        "business_scenario": "实验室 API 需要具备基本的可观测性与流量保护。",
+        "called_by": "NewServer -> middleware chain -> handlers"
+      }
+    ],
+    "go_module_dependencies": [
+      "HTTP handlers 依赖 application services，服务只依赖 domain 和 repository 抽象，保持传输层不能直接修改聚合。",
+      "InversionService 依赖 solver 包完成约束求解和误差传播，再把诊断结果交给 domain.Result 和审计仓储。",
+      "QCService 依赖 QC domain 规则推进 InstrumentRun，ScenarioService 依赖 FractionationModel 兼容性规则生成可计算场景。",
+      "ReviewService 依赖 EvidenceService 和 JobQueue，在发布或校准变化时分别封存证据或投递幂等重算任务。",
+      "HTTP server 依赖 middleware、handlers 和配置，后台 worker 依赖 queue 与 application 服务但不反向依赖 HTTP。"
+    ],
+    "complexity_evidence": {
+      "workflow_count": 8,
+      "stateful_aggregate_count": 8,
+      "integration_count": 5,
+      "why_scale_is_necessary": "规模来自多个相互依赖的科研工作流：端元和示踪面板决定矩阵维度，仪器批次与 QC 门禁决定样品是否可反演，分馏模型和物理边界影响求解，误差传播与可识别性影响复核和发布，发布快照又驱动校准变更后的幂等重算。每个边界都需要领域代码、持久化版本、HTTP 入口、审计和后台任务共同实现，不能由单文件 CRUD 可靠替代。"
+    }
+  },
+  "fingerprint": "cafa91249c1c57e5b06dfa766a8c03b04f4780c083dd2dd2b0214f828de5fa60",
+  "preexisting": false,
+  "verified_at": "2026-08-26T14:57:47+00:00",
+  "go_production_files": 31,
+  "go_effective_lines": 2737,
+  "test_files": 0
+}
